@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>婚宴座位查詢</title>
+<style>
+:root{
+  --cream:#f8f4ed;--paper:#fffdf9;--latte:#e9dfd1;--tan:#c8b49c;
+  --brown:#725b49;--deep:#4e3d31;--muted:#9a8878;--accent:#a77c5b;
+  --highlight:#bd7955;--line:#e7ddd1;--shadow:0 12px 32px rgba(91,68,48,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--deep);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{width:min(960px,92%);margin:0 auto;padding:38px 0 56px}
+header{text-align:center;margin-bottom:28px}
+.eyebrow{font-size:12px;letter-spacing:.24em;color:var(--muted);margin-bottom:10px}
+h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(28px,5vw,40px);font-weight:500;letter-spacing:.08em;margin:0}
+.subtitle{color:var(--muted);font-size:14px;margin-top:10px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);margin-bottom:22px}
+.search-label{display:block;font-size:13px;color:var(--brown);font-weight:600;margin-bottom:10px}
+.search-row{display:flex;gap:10px}
+input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;font-size:16px;background:#fff;color:var(--deep);outline:none}
+input:focus{border-color:var(--tan);box-shadow:0 0 0 3px rgba(200,180,156,.2)}
+button{border:0;border-radius:12px;padding:0 22px;background:var(--brown);color:white;font:inherit;cursor:pointer;transition:.2s}
+button:hover{background:var(--deep);transform:translateY(-1px)}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.result{display:none;margin-top:18px;padding:18px;border-radius:14px;background:#f5eee5;border:1px solid #e6d8c8}
+.result.show{display:block}
+.result-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.person{font-size:19px;font-weight:700}
+.table-pill{display:inline-block;background:var(--brown);color:#fff;padding:7px 15px;border-radius:999px;font-size:14px}
+.result-note{font-size:13px;color:var(--muted);margin-top:8px}
+.matches{display:grid;gap:8px;margin-top:12px}
+.match{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);color:var(--deep);padding:11px 13px;border-radius:10px}
+.match:hover{background:#faf6f0;transform:none}
+.status{font-size:13px;color:var(--muted);margin-top:12px}
+.map-panel{padding:22px}
+.map-heading{text-align:center;margin-bottom:18px}
+.map-heading h2{font-size:20px;font-weight:600;margin:0 0 6px}
+.map-heading p{font-size:12px;color:var(--muted);margin:0}
+.floor{background:#fbf8f3;border:1px solid var(--line);border-radius:16px;padding:18px;overflow:hidden}
+.stage{width:58%;margin:0 auto 10px;text-align:center;background:#d9c8b5;color:#5f4a39;padding:13px 8px;border-radius:9px 9px 4px 4px;letter-spacing:.18em;font-weight:700}
+.main-table{width:42%;margin:0 auto 15px;text-align:center;background:#a8876b;color:white;padding:12px 8px;border-radius:10px;font-weight:700;box-shadow:0 4px 10px #725b4922}
+.room{display:grid;grid-template-columns:1fr 76px 1fr;gap:10px;align-items:stretch}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.table{min-height:65px;border:1px solid #d9cabb;background:#eee5da;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#725b49;transition:.25s}
+.table strong{font-size:17px}.table small{font-size:10px;color:#9a8878}
+.table.active{background:#b97854;border:2px solid #8e5438;color:#fff;box-shadow:0 0 0 4px #b978542b,0 7px 18px #8e543833;transform:scale(1.04)}
+.table.active small{color:#fff2e9}
+.aisle{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:.28em;color:#b7a493;font-size:12px;border-left:1px dashed #d9cabb;border-right:1px dashed #d9cabb}
+.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:15px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#eee5da;border:1px solid #d9cabb;margin-right:5px;vertical-align:middle}
+.dot.on{background:#b97854;border-color:#8e5438}
+footer{text-align:center;color:#ad9d8e;font-size:11px;margin-top:20px}
+@media(max-width:560px){
+ .wrap{padding-top:26px}.panel{padding:17px}.search-row{flex-direction:column}button{padding:13px}
+ .floor{padding:10px}.room{grid-template-columns:1fr 34px 1fr;gap:6px}.side{gap:6px}
+ .table{min-height:57px}.table strong{font-size:15px}.table small{font-size:9px}
+ .stage{width:75%}.main-table{width:58%}.aisle{font-size:10px;letter-spacing:.15em}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="eyebrow">WELCOME · FIND YOUR SEAT</div>
+  <h1>婚宴座位查詢</h1>
+  <div class="subtitle">願今天的相聚，成為溫暖的回憶</div>
+</header>
+
+<section class="panel">
+  <label class="search-label" for="guestName">輸入姓名或關係稱謂，查詢您的座位</label>
+  <div class="search-row">
+    <input id="guestName" type="search" placeholder="例如：王小明、Jerry妹妹、小舅媽" autocomplete="off">
+    <button id="searchBtn" type="button">查詢座位</button>
+  </div>
+  <div class="hint">支援姓名及關係稱謂模糊搜尋；若有多位符合結果，請從清單中選擇正確的賓客。</div>
+  <div id="result" class="result" aria-live="polite"></div>
+  <div id="status" class="status">請先載入座位資料。</div>
+</section>
+
+<section class="panel map-panel">
+  <div class="map-heading">
+    <h2>宴會廳座位圖</h2>
+    <p>舞台位於上方中央，主桌在舞台與紅毯之間</p>
+  </div>
+  <div class="floor">
+    <div class="stage">舞　台</div>
+    <div class="main-table" id="mainTable">主桌</div>
+    <div class="room">
+      <div class="side" id="leftTables"></div>
+      <div class="aisle">紅　毯</div>
+      <div class="side" id="rightTables"></div>
+    </div>
+  </div>
+  <div class="legend"><span><i class="dot"></i>一般桌</span><span><i class="dot on"></i>您的座位</span></div>
+</section>
+
+<footer>THANK YOU FOR CELEBRATING WITH US</footer>
+</main>
+
+<script>
+// 將 Google 試算表「發布到網路」後取得的 CSV 網址貼在下方。
+// 也可在網址列加上 ?csv=你的CSV網址，或使用下方提示的方式自行加入輸入欄位。
+const CSV_URL = "請在此貼上Google試算表發布的CSV網址";
+
+// 可依照試算表欄位名稱調整。程式也會自動辨識常見欄名。
+const NAME_COLUMN_CANDIDATES = ["姓名","賓客姓名","名字","name","guest","guest name"];
+const RELATION_COLUMN_CANDIDATES = ["關係","稱謂","親屬關係","關係稱謂","備註","relation","relationship"];
+const TABLE_COLUMN_CANDIDATES = ["桌次","桌號","桌別","座位桌次","table","table no","table number"];
+
+let guests = [];
+let selectedTable = null;
+
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i], next=text[i+1];
+    if(c==='"' && quoted && next==='"'){cell+='"';i++;}
+    else if(c==='"'){quoted=!quoted;}
+    else if(c==="," && !quoted){row.push(cell.trim());cell="";}
+    else if((c==="\n"||c==="\r")&&!quoted){
+      if(c==="\r"&&next==="\n")i++;
+      row.push(cell.trim()); if(row.some(v=>v!==""))rows.push(row);
+      row=[];cell="";
+    }else cell+=c;
+  }
+  row.push(cell.trim());if(row.some(v=>v!==""))rows.push(row);
+  return rows;
+}
+function normalize(s){return String(s??"").trim().toLowerCase().replace(/[\s　]/g,"");}
+function findColumn(headers,candidates){
+  return headers.findIndex(h=>candidates.some(c=>normalize(h)===normalize(c)));
+}
+function tableNumber(value){
+  const s=String(value??"").trim();
+  if(/主桌|main/i.test(s))return "主桌";
+  const m=s.match(/\d+/); return m?String(Number(m[0])):s;
+}
+function setStatus(message){document.getElementById("status").textContent=message;}
+function renderMap(){
+  const left=document.getElementById("leftTables"),right=document.getElementById("rightTables");
+  left.innerHTML="";right.innerHTML="";
+  for(let n=1;n<=12;n++){
+    const el=document.createElement("div");
+    el.className="table";el.dataset.table=String(n);
+    el.innerHTML=`<strong>${n} 桌</strong><small>TABLE ${String(n).padStart(2,"0")}</small>`;
+    (n<=6?left:right).appendChild(el);
+  }
+  document.querySelectorAll(".table").forEach(el=>el.classList.toggle("active",el.dataset.table===selectedTable));
+  document.getElementById("mainTable").classList.toggle("active",selectedTable==="主桌");
+}
+function highlight(table){
+  selectedTable=tableNumber(table);
+  document.querySelectorAll(".table").forEach(el=>el.classList.toggle("active",el.dataset.table===selectedTable));
+  document.getElementById("mainTable").classList.toggle("active",selectedTable==="主桌");
+}
+function displayGuest(guest){
+  highlight(guest.table);
+  const result=document.getElementById("result");
+  result.classList.add("show");
+  result.innerHTML=`<div class="result-top"><div class="person"></div><span class="table-pill"></span></div><div class="result-note">已在下方座位圖標示您的桌次 ♡</div>`;
+  result.querySelector(".person").textContent=guest.name;
+  if(guest.relation){const note=result.querySelector(".result-note");note.textContent=`${guest.relation} · 已在下方座位圖標示您的桌次 ♡`;}
+  result.querySelector(".table-pill").textContent=guest.table==="主桌"?"主桌":"第 "+guest.table+" 桌";
+}
+function search(){
+  const q=normalize(document.getElementById("guestName").value);
+  const result=document.getElementById("result");
+  if(!q){result.classList.remove("show");setStatus("請輸入姓名後再查詢。");return;}
+  const found=guests.filter(g=>normalize(g.name).includes(q)||normalize(g.relation).includes(q));
+  result.classList.add("show");
+  if(!found.length){
+    result.innerHTML="<strong>找不到符合的姓名</strong><div class='result-note'>請確認姓名是否正確，或嘗試輸入較短的關鍵字。</div>";
+    selectedTable=null;renderMap();setStatus("查無符合資料。");return;
+  }
+  if(found.length===1){displayGuest(found[0]);setStatus("查詢完成。");return;}
+  result.innerHTML="<strong>找到多位符合的賓客，請選擇您的姓名：</strong><div class='matches'></div>";
+  const list=result.querySelector(".matches");
+  found.forEach(g=>{
+    const b=document.createElement("button");b.type="button";b.className="match";
+    const name=document.createElement("span");name.textContent=g.relation?`${g.name}（${g.relation}）`:g.name;
+    const table=document.createElement("b");table.textContent=g.table==="主桌"?"主桌":g.table+" 桌";
+    b.append(name,table);b.addEventListener("click",()=>displayGuest(g));list.appendChild(b);
+  });
+  setStatus(`找到 ${found.length} 筆符合資料。`);
+}
+async function loadCSV(url){
+  if(!url||url.includes("請在此貼上")){
+    setStatus("尚未設定 CSV 網址：請編輯程式最下方的 CSV_URL。");
+    return;
+  }
+  setStatus("正在載入座位資料…");
+  try{
+    const response=await fetch(url,{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const text=await response.text(),rows=parseCSV(text);
+    if(rows.length<2)throw new Error("CSV 沒有可讀取的賓客資料");
+    const headers=rows[0];
+    const nameIndex=findColumn(headers,NAME_COLUMN_CANDIDATES);
+    const relationIndex=findColumn(headers,RELATION_COLUMN_CANDIDATES);
+    const tableIndex=findColumn(headers,TABLE_COLUMN_CANDIDATES);
+    if(nameIndex<0||tableIndex<0)throw new Error("找不到姓名或桌次欄位，請確認欄名或修改欄位設定");
+    guests=rows.slice(1).map(r=>({name:(r[nameIndex]||"").trim(),relation:relationIndex>=0?(r[relationIndex]||"").trim():"",table:tableNumber(r[tableIndex])}))
+      .filter(g=>g.name&&g.table);
+    setStatus(`座位資料已載入，共 ${guests.length} 位賓客。`);
+  }catch(err){
+    console.error(err);
+    setStatus("資料載入失敗："+err.message+"。請確認試算表已發布為 CSV，且網址可公開讀取。");
+  }
+}
+document.getElementById("searchBtn").addEventListener("click",search);
+document.getElementById("guestName").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+renderMap();
+const params=new URLSearchParams(location.search);
+loadCSV(params.get("csv")||CSV_URL);
+</script>
+</body>
+</html>
